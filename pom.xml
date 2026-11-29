@@ -16,7 +16,12 @@
 
     <junit.jupiter.version>5.10.2</junit.jupiter.version>
     <mockito.version>5.11.0</mockito.version>
+    <selenium.version>4.20.0</selenium.version>
     <surefire.version>3.2.5</surefire.version>
+
+    <!-- URL web đang chạy local cho test Selenium (context path khớp .idea: /chungcu) -->
+    <base.url>http://localhost:8080/chungcu</base.url>
+    <tests.excluded>ui</tests.excluded>
   </properties>
 
   <dependencies>
@@ -26,12 +31,6 @@
       <artifactId>jakarta.servlet-api</artifactId>
       <version>6.0.0</version>
       <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.seleniumhq.selenium</groupId>
-      <artifactId>selenium-java</artifactId>
-      <version>4.20.0</version>
-      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>jakarta.servlet.jsp.jstl</groupId>
@@ -77,6 +76,12 @@
       <version>${mockito.version}</version>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>${selenium.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -100,6 +105,13 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${surefire.version}</version>
+        <configuration>
+          <!-- Test JUnit gắn @Tag("ui") (Selenium) bị loại mặc định; chạy bằng: mvn test -Dtests.excluded=none -Dgroups=ui -->
+          <excludedGroups>${tests.excluded}</excludedGroups>
+          <systemPropertyVariables>
+            <base.url>${base.url}</base.url>
+          </systemPropertyVariables>
+        </configuration>
       </plugin>
     </plugins>
   </build>
