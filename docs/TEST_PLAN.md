@@ -6,7 +6,7 @@
 ---
 
 ## 1. MỤC TIÊU KIỂM THỬ
-* Kiểm thử logic backend bằng **Unit Test JUnit 5** cho các thành phần kiểm thử được độc lập với DB: `LoginServlet.calculateRedirectUrl`, `PasswordUtil`, và các nhánh validation của `ChiSoTieuThuDAO.luuSingleChiSo` (kiểm tra đầu vào trước khi chạm tới `EntityManager`).
+* Kiểm thử logic backend bằng **Unit Test JUnit 5 + Mockito** cho `LoginServlet`, `AuthFilter`, `TaiKhoanAdminServlet` (mock DAO/request/response, không cần DB) và các lớp tiện ích `PasswordUtil`, `NFCTheUtil`, `SaoKeParser`.
 * Kiểm thử giao diện tự động (**Selenium WebDriver + Page Object Model + TestNG**) cho: Đăng nhập, Phân quyền, Quản lý tài khoản, Phản ánh sự cố, Ghi chỉ số điện nước.
 * Tích hợp kiểm thử tự động với **GitHub Actions** (Chrome headless trên Ubuntu).
 * Áp dụng kỹ thuật **phân vùng tương đương** và **phân tích giá trị biên** để thiết kế dữ liệu kiểm thử (xem mục 4).
@@ -22,8 +22,8 @@
 
 | Tầng kiểm thử | Công cụ | Đối tượng | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| Unit test | JUnit 5 (`@ParameterizedTest`, `assertThrows`, `@Timeout`) | `calculateRedirectUrl`, `PasswordUtil`, `luuSingleChiSo` | Không cần DB; `luuSingleChiSo` gọi với `em = null` ở các nhánh trả lỗi sớm. Servlet/DAO cần DB chưa mock được thì kiểm thử ở tầng UI. |
-| UI automation | Selenium 4 + Page Object Model (`LoginPage`, `AccountPage`, `IncidentPage`, `MeterPage`) | Các luồng end-to-end | Dùng `WebDriverWait`, không dùng `Thread.sleep()`. |
+| Unit test | JUnit 5 (`@ParameterizedTest`, `assertThrows`) + Mockito | `LoginServlet`, `AuthFilter`, `TaiKhoanAdminServlet`, `PasswordUtil`, `NFCTheUtil`, `SaoKeParser` | Không cần DB: DAO được thay bằng mock. Các luồng cần DB thật (phản ánh sự cố, ghi chỉ số) kiểm thử ở tầng UI/thủ công. |
+| UI automation | Selenium 4 + Page Object Model (`LoginPage`, `RegisterPage`, `CrudPage`) | Đăng nhập 6 vai trò, cấp/khóa tài khoản (Ban quản lý) | Dùng `WebDriverWait`, không dùng `Thread.sleep()`. |
 | Điều phối | TestNG (`groups = smoke/regression`, `dependsOnMethods`, `@DataProvider`, `ITestListener`) | Toàn bộ UI test | Test fail tự chụp ảnh vào `screenshots/`. |
 | CI/CD | GitHub Actions (`.github/workflows/test.yml`) | `mvn clean test` | Upload báo cáo Surefire + ảnh chụp lỗi lên Artifacts. |
 
@@ -40,7 +40,7 @@
 * JDK 17, Maven, Tomcat 10/11 (Smart Tomcat), SQL Server với DB `QLCCNew2`, Chrome/ChromeDriver (Selenium Manager tự tải).
 * Dữ liệu: tài khoản demo mật khẩu `123456` (`cudan.p101`, `letan.thi`, `kythuat.nam`, `ketoan.lan`, `baove.hung`, `bql.admin`); seed không có sẵn tài khoản bị khoá, cư dân chưa gán căn hộ hay nhân viên bộ phận `BanQuanLy` → tự tạo qua `/banquanly/tai-khoan`.
 * Với test UI: chạy lại script seed (hoặc dùng tên đăng nhập/tiêu đề có hậu tố thời gian) để các ca tạo mới không trùng dữ liệu giữa các lần chạy.
-* Trên CI (GitHub Actions) không có SQL Server mặc định → chạy nhóm **unit test** và các test không cần backend; test UI chạy ở local hoặc bổ sung service container SQL Server (xem mục 8).
+* Trên CI (GitHub Actions): job UI tự dựng SQL Server 2022 bằng Docker, import `QLCCNew2.sql`, build WAR, chạy Tomcat 10.1 và chạy TestNG bằng Chrome headless.
 
 ## 6. TIÊU CHÍ HOÀN THÀNH
 * 100% test script thực thi pass (`mvn test` BUILD SUCCESS, không Failure/Error).
