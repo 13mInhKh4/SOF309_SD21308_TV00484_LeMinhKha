@@ -14,6 +14,6 @@
 - Sửa: dự án là Servlet/JSP chứ không phải Spring MVC → bỏ `@WebMvcTest`, gọi servlet qua `service()` với method POST, thay DAO private bằng mock qua reflection.
 - Sửa `pom.xml`: file đang còn dấu xung đột merge (`<<<<<<< HEAD`), gộp lại + thêm Mockito.
 - Bỏ `SampleControllerTest` (chỉ test hàm giả `authenticate`), thay bằng test servlet thật.
-- Kết quả `mvn test` cuối cùng: Tests run: 116, Failures: 0, Errors: 0, Skipped: 1 (test @Disabled của file mẫu LoginTest), BUILD SUCCESS.
+- Kết quả `mvn test` lúc hoàn thành Tuần 2: Tests run: 116, Failures: 0, Errors: 0, Skipped: 1 (test @Disabled của file mẫu LoginTest), BUILD SUCCESS. Sang Tuần 3, `LoginTest` được thay bằng bản Selenium gắn `@Tag("ui")` nên bị loại khỏi `mvn test` mặc định (xem dòng kết quả chạy lại ở cuối file).
 - Lần chạy đầu bị lỗi biên dịch (`package org.openqa.selenium does not exist`): file mẫu LoginTest.java và LoginPage.java của template dùng Selenium nhưng pom.xml AI đưa chưa có thư viện này. Tôi tự thêm dependency `selenium-java` 4.20.0 (scope test) vào pom.xml rồi reload Maven.
 - Lần chạy thứ hai có 1 test lỗi: `PasswordUtilTest.hash_emptyReturnsNull` báo "Record at index 1 contains invalid CSV" vì AI viết dòng `""` trong @CsvSource, JUnit không chấp nhận. Tôi đổi sang `@NullAndEmptySource` (thêm import tương ứng) và chạy lại thì pass.
