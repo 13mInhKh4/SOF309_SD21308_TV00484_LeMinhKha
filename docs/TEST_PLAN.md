@@ -1,7 +1,7 @@
 # KẾ HOẠCH KIỂM THỬ (TEST PLAN)
 
 * **Dự án:** Hệ thống quản lý chung cư Polybuilding (QLCC) — Jakarta Servlet/JSP + Hibernate + SQL Server
-* **Sinh viên:** [Họ và tên - MSSV]
+* **Sinh viên:** Lê Minh Kha - TV00484 - SD21308
 
 ---
 
