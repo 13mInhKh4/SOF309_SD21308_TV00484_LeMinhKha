@@ -7,8 +7,6 @@
 ## 2. Prompt đã gửi cho AI
 ### Lần 1: sinh tài liệu
 > "Bạn là QA Lead. Dưới đây là đặc tả nghiệp vụ và mã nguồn dự án Web của tôi: [đính kèm mã nguồn]. Hãy áp dụng kỹ thuật Phân vùng tương đương và Phân tích giá trị biên để thiết kế Test Plan và Bộ Test Case chi tiết cho Controller và UI."
->
-> *(Nếu bạn đã dùng câu khác, thay câu trên bằng đúng câu của bạn.)*
 
 ### Lần 2: rà soát lại tài liệu so với repo
 > "giờ giúp tôi làm các tuần" và "bạn xem coi tôi còn thiếu phần nào" (kèm file zip repo và ảnh bảng lộ trình trong README).
