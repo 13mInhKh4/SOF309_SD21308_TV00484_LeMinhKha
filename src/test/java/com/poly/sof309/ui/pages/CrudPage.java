@@ -23,8 +23,13 @@ public class CrudPage extends BasePage {
         return this;
     }
 
+    /** XPath dùng chung tới ô tên đăng nhập trong bảng (tên đặt trong nháy kép). */
+    private String usernameXpath(String username) {
+        return "//strong[normalize-space()=\"" + username + "\"]";
+    }
+
     private By usernameCell(String username) {
-        return By.xpath("//tbody//strong[normalize-space()=\"" + username + "\"]");
+        return By.xpath("//tbody" + usernameXpath(username));
     }
 
     private By statusSwitch(String username) {
@@ -63,7 +68,7 @@ public class CrudPage extends BasePage {
 
     /** Bấm Reset Pass: confirm -> OK, rồi đọc alert kết quả. */
     public String resetPassword(String username) {
-        click(By.xpath("//strong[normalize-space()=\"" + username + "\"]/ancestor::tr//button[contains(.,\"Reset Pass\")]"));
+        click(By.xpath(usernameXpath(username) + "/ancestor::tr//button[contains(.,\"Reset Pass\")]"));
         acceptAlert();          // hộp confirm "Bạn có chắc chắn..."
         return acceptAlert();   // alert kết quả
     }
