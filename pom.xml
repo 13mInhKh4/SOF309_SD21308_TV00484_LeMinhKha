@@ -17,11 +17,13 @@
     <junit.jupiter.version>5.10.2</junit.jupiter.version>
     <mockito.version>5.11.0</mockito.version>
     <selenium.version>4.20.0</selenium.version>
+    <testng.version>7.10.2</testng.version>
     <surefire.version>3.2.5</surefire.version>
 
     <!-- URL web đang chạy local cho test Selenium (context path khớp .idea: /chungcu) -->
     <base.url>http://localhost:8080/chungcu</base.url>
-    <tests.excluded>ui</tests.excluded>
+    <!-- File suite của TestNG (đổi bằng -Dsuite.file=testng-evidence.xml) -->
+    <suite.file>testng.xml</suite.file>
   </properties>
 
   <dependencies>
@@ -82,6 +84,12 @@
       <version>${selenium.version}</version>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.testng</groupId>
+      <artifactId>testng</artifactId>
+      <version>${testng.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -101,19 +109,77 @@
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>
       </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <version>${surefire.version}</version>
-        <configuration>
-          <!-- Test JUnit gắn @Tag("ui") (Selenium) bị loại mặc định; chạy bằng: mvn test -Dtests.excluded=none -Dgroups=ui -->
-          <excludedGroups>${tests.excluded}</excludedGroups>
-          <systemPropertyVariables>
-            <base.url>${base.url}</base.url>
-          </systemPropertyVariables>
-        </configuration>
-      </plugin>
     </plugins>
   </build>
 
+  <!--
+    Hai "chế độ" chạy test (vì JUnit 5 và TestNG dùng 2 provider khác nhau của Surefire):
+      mvn test              -> profile "junit" (mặc định): JUnit 5 + Mockito (tuần 2), bỏ qua test cần trình duyệt
+      mvn test -Ptestng     -> profile "testng": chạy testng.xml (tuần 3-4, cần web chạy ở localhost + Chrome)
+  -->
+  <profiles>
+    <profile>
+      <id>junit</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <properties>
+        <!-- Test JUnit gắn @Tag("ui") (Selenium) bị loại mặc định; chạy bằng: mvn test -Dtests.excluded=none -Dgroups=ui -->
+        <tests.excluded>ui</tests.excluded>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <version>${surefire.version}</version>
+            <configuration>
+              <excludedGroups>${tests.excluded}</excludedGroups>
+              <excludes>
+                <exclude>**/ui/testng/**</exclude>
+              </excludes>
+              <systemPropertyVariables>
+                <base.url>${base.url}</base.url>
+              </systemPropertyVariables>
+            </configuration>
+            <dependencies>
+              <dependency>
+                <groupId>org.apache.maven.surefire</groupId>
+                <artifactId>surefire-junit-platform</artifactId>
+                <version>${surefire.version}</version>
+              </dependency>
+            </dependencies>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <profile>
+      <id>testng</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <version>${surefire.version}</version>
+            <configuration>
+              <suiteXmlFiles>
+                <suiteXmlFile>${suite.file}</suiteXmlFile>
+              </suiteXmlFiles>
+              <systemPropertyVariables>
+                <base.url>${base.url}</base.url>
+              </systemPropertyVariables>
+            </configuration>
+            <dependencies>
+              <dependency>
+                <groupId>org.apache.maven.surefire</groupId>
+                <artifactId>surefire-testng</artifactId>
+                <version>${surefire.version}</version>
+              </dependency>
+            </dependencies>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

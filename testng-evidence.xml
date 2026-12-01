@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Chạy 1 test FAIL có chủ đích để sinh ảnh trong screenshots/ :
+     mvn test -Ptestng -Dsuite.file=testng-evidence.xml -->
+<suite name="Screenshot evidence">
+  <test name="Evidence">
+    <groups>
+      <run><include name="evidence"/></run>
+    </groups>
+    <classes>
+      <class name="com.poly.sof309.ui.testng.LoginTestNG"/>
+    </classes>
+  </test>
+</suite>
