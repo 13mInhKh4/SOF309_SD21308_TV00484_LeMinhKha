@@ -4,12 +4,12 @@
 - Web Polybuilding (Jakarta Servlet/JSP + Hibernate + SQL Server) không có trang tự đăng ký, tài khoản do Ban quản lý cấp.
 - Cần `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md` bám sát code thật thay vì bản mẫu của template, áp dụng phân vùng tương đương (EP) và phân tích giá trị biên (BVA).
 
-## 2. Prompt đã gửi cho AI
+## 2. Yêu cầu gửi cho AI (tóm tắt)
 ### Lần 1: sinh tài liệu
-> "Bạn là QA Lead. Dưới đây là đặc tả nghiệp vụ và mã nguồn dự án Web của tôi: [đính kèm mã nguồn]. Hãy áp dụng kỹ thuật Phân vùng tương đương và Phân tích giá trị biên để thiết kế Test Plan và Bộ Test Case chi tiết cho Controller và UI."
+Nhờ AI đóng vai kỹ sư kiểm thử, đọc đặc tả và mã nguồn của web, rồi dùng phân vùng tương đương và phân tích giá trị biên để lập Test Plan cùng bộ test case cho tầng Controller và giao diện.
 
 ### Lần 2: rà soát lại tài liệu so với repo
-> "giờ giúp tôi làm các tuần" và "bạn xem coi tôi còn thiếu phần nào" (kèm file zip repo và ảnh bảng lộ trình trong README).
+Nhờ AI đối chiếu repo (gửi kèm file zip và ảnh bảng lộ trình trong README) với yêu cầu từng tuần, liệt kê phần còn thiếu rồi hoàn thiện giúp.
 
 ## 3. Kết quả do AI sinh ra (tóm tắt)
 **Lần 1**

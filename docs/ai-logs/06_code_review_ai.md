@@ -3,8 +3,8 @@
 ## 1. Ngữ cảnh & Mục tiêu
 - Nhờ AI rà soát code test (Page Object, TestNG, listener) trước khi bảo vệ: tối ưu selector, bỏ code lặp, refactor cấu trúc.
 
-## 2. Prompt đã gửi cho AI
-> "giờ giúp tôi làm các tuần" và "làm luôn tuần 6" (kèm toàn bộ code test của Tuần 2-4 và bảng yêu cầu Tuần 6 trong cẩm nang).
+## 2. Yêu cầu gửi cho AI (tóm tắt)
+Nhờ AI rà soát mã nguồn test của Tuần 2 đến 4 theo yêu cầu Tuần 6 (tối ưu selector, bớt code lặp, refactor cấu trúc), rồi ghi lại nhận xét.
 
 ## 3. Nhận xét của AI sau khi đọc code
 **Điểm tốt**

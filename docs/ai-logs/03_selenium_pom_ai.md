@@ -3,8 +3,8 @@
 ## 1. Ngữ cảnh & Mục tiêu
 - Page Object Model cho LoginPage / RegisterPage / CrudPage; WebDriverWait; TestNG groups="smoke", dependsOnMethods, @DataProvider, ITestListener chụp ảnh khi fail.
 
-## 2. Prompt đã gửi cho AI
-> "làm giúp tôi tuần 2 3 4" + gửi mã nguồn dự án.
+## 2. Yêu cầu gửi cho AI (tóm tắt)
+Nhờ AI xây dựng khung Selenium Page Object Model và nâng cấp lên TestNG (Tuần 3 và 4), dựa trên mã nguồn dự án đã cung cấp.
 
 ## 3. Kết quả AI sinh ra (tóm tắt)
 - `BasePage`, `LoginPage`, `RegisterPage`, `CrudPage`, `TestConfig`; `LoginTestNG`, `AccountTestNG`, `ScreenshotListener`, `DriverHolder`, `testng.xml`.

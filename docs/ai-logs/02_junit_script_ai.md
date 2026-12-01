@@ -3,8 +3,8 @@
 ## 1. Ngữ cảnh & Mục tiêu
 - Dự án Polybuilding (Jakarta Servlet + JSP, Tomcat 11, SQL Server). Cần unit test cho controller (servlet), dùng `@ParameterizedTest` + `@CsvSource` kiểm tra biên và `assertThrows()` kiểm thử ngoại lệ nghiệp vụ.
 
-## 2. Prompt đã gửi cho AI
-> "làm giúp tôi tuần 2 3 4" (kèm ảnh bảng lộ trình README) → sau đó gửi file `DuAnQLCC-master.zip` và nói "đây là dự án của tôi".
+## 2. Yêu cầu gửi cho AI (tóm tắt)
+Nhờ AI hoàn thành phần Tuần 2 và các tuần kế tiếp theo bảng lộ trình trong README (gửi kèm ảnh), sau đó cung cấp file zip mã nguồn dự án làm đầu vào để viết unit test.
 
 ## 3. Kết quả AI sinh ra (tóm tắt)
 - Lần 1 (khi chưa có code): khung mẫu dùng Spring `@WebMvcTest`, `ProductController` (không đúng với dự án).

@@ -4,8 +4,8 @@
 - Chạy tự động toàn bộ test khi push/PR, Chrome headless trên Ubuntu, đẩy báo cáo và ảnh lỗi lên Artifacts.
 - File `test.yml` cũ chỉ chạy `mvn clean test` và upload `target/surefire-reports/`; chưa chạy Selenium nên chưa kiểm thử được web thật.
 
-## 2. Prompt đã gửi cho AI
-> "giờ giúp tôi làm các tuần" (đang ở Tuần 5: CI/CD GitHub Actions) + toàn bộ mã nguồn dự án và các file test.
+## 2. Yêu cầu gửi cho AI (tóm tắt)
+Nhờ AI dựng workflow GitHub Actions cho Tuần 5 (chạy JUnit và Selenium ở chế độ headless, upload báo cáo), dựa trên mã nguồn và các file test hiện có của dự án.
 
 ## 3. Kết quả AI sinh ra (tóm tắt)
 - Workflow 2 job: `unit-test` (JUnit) và `ui-test` (SQL Server Docker → import DB → build WAR → Tomcat → TestNG headless → upload Artifacts).

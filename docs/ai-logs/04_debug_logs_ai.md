@@ -1,6 +1,6 @@
 # Nhật ký AI: Debug lỗi test (Tuần 5 - Y6)
 
-> Cách dùng: mỗi lần test hoặc pipeline đỏ, dán stack trace vào mục "Log lỗi", ghi lại phân tích của AI và cách bạn sửa. Mục A là các lỗi đã gặp ở Tuần 2-4; mục B điền khi chạy Actions lần đầu.
+> Phạm vi: mục A ghi các lỗi đã gặp và xử lý ở Tuần 2-4; mục B ghi các vấn đề gặp khi đưa pipeline lên GitHub Actions ở Tuần 5.
 
 ## A. Lỗi đã gặp và đã xử lý
 | # | Triệu chứng | Nguyên nhân (AI phân tích) | Cách sửa |
