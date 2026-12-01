@@ -7,28 +7,118 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+env:
+  # Mật khẩu SA chỉ dùng cho SQL Server tạm trong CI (SQL Server bắt buộc mật khẩu mạnh, "123" bị từ chối)
+  CI_DB_PASSWORD: 'Ci_Passw0rd!2026'
+  TOMCAT_VERSION: '10.1.34'
+
 jobs:
-  test:
+  # ---------------------------------------------------------------
+  # JOB 1 - Unit test (JUnit 5 + Mockito, Tuần 2). Không cần DB/trình duyệt.
+  # ---------------------------------------------------------------
+  unit-test:
+    name: Unit Test (JUnit 5)
     runs-on: ubuntu-latest
-
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: maven
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
 
-    - name: Run Tests
-      run: mvn clean test
+      - name: Run JUnit tests
+        run: mvn -B clean test
 
-    - name: Upload Test Report
-      if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: test-reports
-        path: target/surefire-reports/
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
 
+  # ---------------------------------------------------------------
+  # JOB 2 - UI test (Selenium + TestNG, Tuần 3-4) trên web chạy thật:
+  #   SQL Server 2022 (Docker) + Tomcat 10.1 + Chrome headless
+  # ---------------------------------------------------------------
+  ui-test:
+    name: UI Test (Selenium + TestNG, Chrome headless)
+    runs-on: ubuntu-latest
+    needs: unit-test
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Start SQL Server 2022
+        run: |
+          docker run -d --name mssql \
+            -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=${CI_DB_PASSWORD}" \
+            -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 40); do
+            if docker exec mssql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "${CI_DB_PASSWORD}" -Q "SELECT 1" >/dev/null 2>&1; then
+              echo "SQL Server san sang sau ${i} lan thu"; exit 0
+            fi
+            sleep 3
+          done
+          echo "SQL Server khong khoi dong duoc"; docker logs mssql | tail -50; exit 1
+
+      - name: Import database QLCCNew2
+        run: |
+          # QLCCNew2.sql tạo DB với đường dẫn file kiểu Windows (C:\Program Files\...) -> không chạy được trên Linux.
+          # Cách xử lý: tự tạo DB rỗng, rồi chỉ chạy phần từ dòng "USE [QLCCNew2]" trở đi.
+          START=$(grep -n -m1 -i '^USE \[QLCCNew2\]' QLCCNew2.sql | cut -d: -f1)
+          echo "Bat dau import tu dong ${START}"
+          tail -n +${START} QLCCNew2.sql > /tmp/qlcc_data.sql
+          docker cp /tmp/qlcc_data.sql mssql:/tmp/qlcc_data.sql
+          docker exec mssql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "${CI_DB_PASSWORD}" -Q "CREATE DATABASE QLCCNew2"
+          docker exec mssql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "${CI_DB_PASSWORD}" -f 65001 -i /tmp/qlcc_data.sql
+          echo "--- Kiem tra du lieu mau ---"
+          docker exec mssql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "${CI_DB_PASSWORD}" -d QLCCNew2 -b -Q "SELECT COUNT(*) AS soTaiKhoan FROM taiKhoan"
+
+      - name: Point app at CI database
+        run: |
+          sed -i 's|name="jakarta.persistence.jdbc.password" value="123"|name="jakarta.persistence.jdbc.password" value="'"${CI_DB_PASSWORD}"'"|' src/main/resources/META-INF/persistence.xml
+          grep -n 'jdbc.password' src/main/resources/META-INF/persistence.xml | sed 's/value="[^"]*"/value="***"/'
+
+      - name: Build WAR
+        run: mvn -B -DskipTests clean package
+
+      - name: Deploy to Tomcat 10.1 (context /chungcu)
+        run: |
+          curl -fsSL -o tomcat.tar.gz "https://archive.apache.org/dist/tomcat/tomcat-10/v${TOMCAT_VERSION}/bin/apache-tomcat-${TOMCAT_VERSION}.tar.gz"
+          tar -xzf tomcat.tar.gz
+          cp target/chungcu.war apache-tomcat-${TOMCAT_VERSION}/webapps/chungcu.war
+          apache-tomcat-${TOMCAT_VERSION}/bin/startup.sh
+          for i in $(seq 1 45); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/chungcu/dang-nhap || true)
+            echo "lan ${i}: HTTP ${CODE}"
+            [ "${CODE}" = "200" ] && exit 0
+            sleep 2
+          done
+          echo "Web khong len duoc"; tail -100 apache-tomcat-${TOMCAT_VERSION}/logs/catalina.out; exit 1
+
+      - name: Run TestNG suite (Chrome headless, CI=true tự bật)
+        run: mvn -B test -Ptestng -Dbase.url=http://localhost:8080/chungcu
+
+      - name: Upload test report, screenshots & Tomcat log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: |
+            target/surefire-reports/
+            screenshots/
+            apache-tomcat-${{ env.TOMCAT_VERSION }}/logs/
+          if-no-files-found: ignore
